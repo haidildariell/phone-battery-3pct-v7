@@ -1,38 +1,35 @@
-"""One-line entry: the battery films the encore, then dies finding the Uber."""
+"""Deliver the encore line: filmed all night, dead before the ride home."""
 
 import os
+from pathlib import Path
 
-# The whole entry is this single line; everything below only delivers it.
-LINE = "You film the encore at 96% brightness for eleven minutes, then ask me to find the Uber; I die as your confetti cannon."
+ENTRY = (
+    "You film the encore at 96% brightness for eleven minutes, "
+    "then ask me to find the Uber; I die as your confetti cannon."
+)
 
 
-def write_primary(text):
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+def deliver(payload):
+    """Primary sink first; a local copy is only ever a courtesy."""
+    target_dir = Path(os.getenv("MAKEFUN_OUTPUT_DIR", "/output"))
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-        os.chmod(path, 0o644)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        destination = target_dir / "entry.txt"
+        destination.write_text(payload, encoding="utf-8")
+        destination.chmod(0o644)
+    except OSError:
+        pass
+    try:
+        beside = Path(__file__).resolve().parent / "entry.txt"
+        beside.write_text(payload, encoding="utf-8")
     except OSError:
         pass
 
 
-def write_local_best_effort(text):
-    try:
-        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-        with open(local, "w", encoding="utf-8") as f:
-            f.write(text)
-    except OSError:
-        pass
-
-
-def main():
-    text = LINE + "\n"
-    write_primary(text)
-    write_local_best_effort(text)
-    print(LINE)
+def run():
+    deliver(ENTRY + "\n")
+    print(ENTRY)
 
 
 if __name__ == "__main__":
-    main()
+    run()
